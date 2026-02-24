@@ -231,3 +231,20 @@
   - `node --import tsx scripts/release-check.ts`
   - `pnpm release:check`
   - `pnpm test:install:smoke` or `OPENCLAW_INSTALL_SMOKE_SKIP_NONROOT=1 pnpm test:install:smoke` for non-root smoke path.
+
+## Cursor Cloud specific instructions
+
+### Running services
+
+- **Gateway (dev mode):** `pnpm gateway:dev` starts the gateway on port 18789 with channels skipped. Requires a config at `~/.openclaw/openclaw.json` with at minimum `{"gateway":{"mode":"local"}}`. Set `OPENCLAW_GATEWAY_TOKEN` env var or `gateway.auth.token` in config to authenticate.
+- **Control UI:** served by the gateway automatically. If assets are missing, the gateway auto-builds them on first run. Pre-build with `pnpm ui:build`.
+- **CLI (dev):** `pnpm openclaw <command>` (auto-rebuilds stale `dist/`).
+
+### Testing caveats
+
+- `pnpm test` runs multiple vitest groups in parallel and may OOM on VMs with ≤16 GB RAM. In that case, run groups sequentially:
+  - `pnpm vitest run --config vitest.unit.config.ts --pool=forks --maxWorkers 2`
+  - `pnpm vitest run --config vitest.extensions.config.ts --pool=forks --maxWorkers 2`
+  - `pnpm vitest run --config vitest.gateway.config.ts --pool=forks --maxWorkers 2`
+- Alternatively, use `OPENCLAW_TEST_PROFILE=serial pnpm test` for single-worker mode, but this is still concurrent across groups.
+- All standard commands are documented in the "Build, Test, and Development Commands" section above.
